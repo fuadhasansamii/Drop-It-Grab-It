@@ -1,0 +1,16 @@
+{
+  "name": "drop-it",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Drop a file or folder on any device. It shows up everywhere for 2 minutes, then vanishes.",
+  "scripts": {
+    "dev": "npx netlify-cli dev",
+    "deploy": "npx netlify-cli deploy --prod"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

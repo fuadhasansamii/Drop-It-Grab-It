@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drop it — files that vanish in 2 minutes</title>
+  <meta name="description" content="Drag a file or folder onto Drop it. Every device on your network sees it instantly, and it disappears after two minutes." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23c12b2e'/%3E%3Cstop offset='1' stop-color='%238f1e21'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M32 12c6 8 14 15 14 24a14 14 0 0 1-28 0c0-9 8-16 14-24Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/qr.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-pink"></span>
+    <span class="blob blob-cyan"></span>
+    <span class="blob blob-lime"></span>
+    <span class="blob blob-violet"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Drop it home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3c2.6 3.3 6 6.2 6 10a6 6 0 0 1-12 0c0-3.8 3.4-6.7 6-10Z"/>
+          <path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/>
+        </svg>
+      </span>
+      <span class="brand-name">Drop it</span>
+    </a>
+
+    <div class="top-actions">
+      <div class="status" id="status" data-state="idle" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+      <button class="btn btn-ghost btn-icon" id="showQr" type="button" aria-label="Show QR code" title="Show QR code">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/>
+          <rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/>
+          <rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/>
+          <path d="M14.5 14.5h2.5v2.5h-2.5zM20.5 14.5v2.5M14.5 20.5h2.5M20.5 18v2.5h-2.5"/>
+        </svg>
+      </button>
+      <button class="btn btn-ghost" id="copyLink" type="button" aria-label="Copy page link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="3"/>
+          <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+        </svg>
+        <span class="btn-text">Copy link</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow"><span class="spark" aria-hidden="true"></span> ephemeral file board</p>
+      <h1>Drop it. <span class="grad">Grab it.</span></h1>
+      <p class="lede">
+        Drag a file or a whole folder, set a password, and it appears on every other device —
+        locked until they enter the password. Everything self-destructs after
+        <strong>2 minutes</strong>.
+      </p>
+    </section>
+
+    <section class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose files or drop them here">
+      <input type="file" id="fileInput" multiple hidden />
+      <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+
+      <div class="dz-body">
+        <div class="dz-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"/>
+            <path d="m7 9 5-5 5 5"/>
+            <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>
+          </svg>
+        </div>
+        <p class="dz-title" id="dzTitle">Drag &amp; drop files or folders</p>
+        <p class="dz-hint">
+          or <button type="button" class="link" id="pickFiles">browse files</button>
+          <span class="sep" aria-hidden="true">·</span>
+          <button type="button" class="link" id="pickFolder">pick a folder</button>
+        </p>
+        <p class="dz-note">Password protected <span class="sep" aria-hidden="true">·</span> up to 4 MB per file <span class="sep" aria-hidden="true">·</span> no account, no trace</p>
+      </div>
+
+      <div class="dz-overlay" aria-hidden="true">
+        <span class="dz-overlay-orb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>
+          </svg>
+        </span>
+        <span>Release to drop</span>
+      </div>
+
+      <div class="queue" id="uploadQueue" aria-live="polite"></div>
+    </section>
+
+    <section class="board">
+      <div class="board-head">
+        <h2>
+          On the board
+          <span class="count" id="countBadge">0</span>
+        </h2>
+        <p class="board-hint" id="boardHint">Live on every device · password required</p>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="folders" id="folderGrid" aria-live="polite"></div>
+
+      <div class="empty" id="empty">
+        <span class="empty-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+            <circle cx="12" cy="12" r="3.2"/>
+          </svg>
+        </span>
+        <p class="empty-title">The board is empty</p>
+        <p class="empty-sub">Drop something and watch it light up here.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>
+        Files are password-protected and expire automatically after two minutes.
+        <span class="sep" aria-hidden="true">·</span>
+        Only people with the password can open a drop.
+      </p>
+      <p class="foot-brand">Drop it <span aria-hidden="true">◈</span> made for quick handoffs</p>
+    </footer>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-backdrop" data-close></div>
+    <figure class="lb-figure">
+      <button class="lb-close" id="lbClose" type="button" aria-label="Close preview" data-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <img id="lbImg" alt="" />
+      <figcaption class="lb-bar">
+        <span class="lb-name" id="lbName"></span>
+        <button class="btn btn-primary" id="lbDl" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>
+          </svg>
+          Download
+        </button>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="pw-modal" id="pwModal" hidden>
+    <div class="pw-backdrop" data-pw-close></div>
+    <section class="pw-panel" role="dialog" aria-modal="true" aria-labelledby="pwTitle" aria-describedby="pwSub">
+      <button class="qr-close" id="pwClose" type="button" aria-label="Close password dialog" data-pw-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+
+      <p class="qr-eyebrow"><span class="spark" aria-hidden="true"></span> <span id="pwEyebrow">protect this drop</span></p>
+      <h2 class="qr-title" id="pwTitle">Set a password</h2>
+      <p class="qr-sub" id="pwSub">Other devices need this password before they can see or download these files.</p>
+
+      <form class="pw-form" id="pwForm" novalidate>
+        <label class="pw-label" for="pwInput">Password</label>
+        <div class="pw-field">
+          <input class="pw-input" id="pwInput" type="password" minlength="6" maxlength="128" autocomplete="new-password" spellcheck="false" required />
+          <button class="pw-toggle" id="pwToggle" type="button">Show</button>
+        </div>
+        <p class="pw-error" id="pwError" role="alert"></p>
+
+        <div class="pw-actions">
+          <button class="btn btn-primary" id="pwSubmit" type="submit">Protect &amp; upload</button>
+          <button class="btn btn-ghost" type="button" data-pw-close>Cancel</button>
+        </div>
+      </form>
+
+      <p class="qr-note" id="pwNote">Files still vanish 2 minutes after upload.</p>
+    </section>
+  </div>
+
+  <div class="qr-modal" id="qrModal" hidden>
+    <div class="qr-backdrop" data-qr-close></div>
+    <section class="qr-panel" role="dialog" aria-modal="true" aria-labelledby="qrTitle" aria-describedby="qrSub">
+      <button class="qr-close" id="qrClose" type="button" aria-label="Close QR code" data-qr-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+
+      <p class="qr-eyebrow"><span class="spark" aria-hidden="true"></span> scan to grab</p>
+      <h2 class="qr-title" id="qrTitle">Scan with your phone</h2>
+      <p class="qr-sub" id="qrSub">Open the board on your phone and grab your files.</p>
+
+      <div class="qr-frame">
+        <div class="qr-code" id="qrCode" aria-hidden="true"></div>
+      </div>
+
+      <div class="qr-link">
+        <span class="qr-url" id="qrUrl"></span>
+        <button class="qr-copy" id="qrCopy" type="button">Copy</button>
+      </div>
+
+      <div class="qr-pass" id="qrPass" hidden>
+        <span class="qr-pass-label">Password</span>
+        <code class="qr-pass-value" id="qrPassValue"></code>
+        <button class="qr-copy" id="qrPassCopy" type="button">Copy</button>
+      </div>
+
+      <div class="qr-actions">
+        <a class="btn btn-primary" id="qrOpen" href="#" target="_blank" rel="noopener">Open link</a>
+        <button class="btn btn-ghost" id="qrDone" type="button" data-qr-close>Done</button>
+      </div>
+
+      <p class="qr-note" id="qrNote">Files vanish 2 minutes after upload.</p>
+    </section>
+  </div>
+</body>
+</html>
